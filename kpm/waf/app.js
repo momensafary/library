@@ -1,0 +1,8 @@
+/* ES5 only: Kindle Mesquite WebKit compatibility. */
+var ZLIB_ID="org.elinova.zlibraryd";
+function el(id){return document.getElementById(id);}
+function command(obj){var k= getKindle();if(!k||!k.messaging){el("error").innerHTML="Kindle messaging unavailable";return;}try{k.messaging.sendStringMessage(ZLIB_ID,"cmd",JSON.stringify(obj));}catch(e){el("error").innerHTML=String(e);}}
+function tab(name){var nodes=document.getElementsByClassName("panel"),i;for(i=0;i<nodes.length;i++){nodes[i].className="panel hidden";}el(name).className="panel";}
+function poll(){var x=new XMLHttpRequest();try{x.open("GET","status.json?t="+new Date().getTime(),true);}catch(e){return;}x.onreadystatechange=function(){if(x.readyState===4&&x.status===200){try{var s=JSON.parse(x.responseText);el("connection").innerHTML=s.message||"Daemon connected";el("settingsStatus").innerHTML=s.last_error||"";}catch(e){}}};try{x.send(null);}catch(e){}}
+function init(){var b=document.getElementsByTagName("button"),i;for(i=0;i<b.length;i++){b[i].onclick=function(){var t=this.getAttribute("data-tab"),op=this.getAttribute("data-op");if(t){tab(t);}else if(op){command({op:op});}};}el("searchBtn").onclick=function(){var q=el("query").value;if(!q){el("error").innerHTML="Enter a search term";return;}command({op:"search",query:q,search_type:el("type").value});el("results").innerHTML="Search request sent. Results will appear when the Z-Library engine is connected.";};el("loginBtn").onclick=function(){command({op:"login",email:el("email").value,password:el("password").value});};poll();setInterval(poll,2500);}
+if(window.addEventListener){window.addEventListener("load",init,false);}else{window.onload=init;}
